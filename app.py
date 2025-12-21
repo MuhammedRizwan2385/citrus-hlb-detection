@@ -19,7 +19,7 @@ st.set_page_config(
 # Model Download Config
 # -------------------------------------------------
 MODEL_PATH = "hlb_mobilenet_finetuned.h5"
-MODEL_URL = "YOUR_HUGGINGFACE_MODEL_URL_HERE"  # 🔴 replace this
+MODEL_URL = "https://huggingface.co/sandra0sabu/citrus-hlb-mobilenet/blob/main/hlb_mobilenet_finetuned.h5"  # 🔴 replace this
 
 def download_model():
     if not os.path.exists(MODEL_PATH):
