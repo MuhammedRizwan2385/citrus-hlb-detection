@@ -16,6 +16,22 @@ st.set_page_config(
 )
 
 # -------------------------------------------------
+# Model Download Config
+# -------------------------------------------------
+MODEL_PATH = "hlb_mobilenet_finetuned.h5"
+MODEL_URL = "YOUR_HUGGINGFACE_MODEL_URL_HERE"  # 🔴 replace this
+
+def download_model():
+    if not os.path.exists(MODEL_PATH):
+        with st.spinner("🔄 Downloading AI model… Please wait (first run only)"):
+            response = requests.get(MODEL_URL, stream=True)
+            response.raise_for_status()
+            with open(MODEL_PATH, "wb") as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
+
+# -------------------------------------------------
 # Load Background Image
 # -------------------------------------------------
 def load_bg(path):
@@ -29,7 +45,6 @@ bg_image = load_bg("assets/citrus_bg.jpg")
 # -------------------------------------------------
 st.markdown(f"""
 <style>
-/* App background */
 .stApp {{
     background:
         linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
@@ -40,7 +55,6 @@ st.markdown(f"""
     color: #f8fafc;
 }}
 
-/* Glass container */
 .glass {{
     margin: 6vh auto;
     max-width: 900px;
@@ -53,7 +67,6 @@ st.markdown(f"""
     box-shadow: 0 40px 80px rgba(0,0,0,0.7);
 }}
 
-/* Header */
 .nav {{
     display: flex;
     justify-content: space-between;
@@ -72,7 +85,6 @@ st.markdown(f"""
     gap: 14px;
 }}
 
-/* CTA Button */
 .cta-contact {{
     display: inline-block;
     padding: 12px 30px;
@@ -82,14 +94,11 @@ st.markdown(f"""
     text-decoration: none;
     cursor: pointer;
     transition: all 0.35s ease;
-
     background: rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-
     border: 1px solid rgba(255, 183, 3, 0.65);
     color: #ffb703;
-
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }}
 
@@ -100,12 +109,6 @@ st.markdown(f"""
     transform: translateY(-2px);
 }}
 
-.cta-contact:active {{
-    transform: translateY(0);
-    box-shadow: 0 10px 28px rgba(251, 133, 0, 0.45);
-}}
-
-/* Hero text */
 .hero-title {{
     font-size: 2.8rem;
     font-weight: 800;
@@ -118,7 +121,6 @@ st.markdown(f"""
     margin-bottom: 2.2rem;
 }}
 
-/* Result cards */
 .success {{
     background: linear-gradient(135deg, #14532d, #166534);
     padding: 1.2rem;
@@ -137,7 +139,6 @@ st.markdown(f"""
     margin-top: 1.2rem;
 }}
 
-/* Footer */
 .footer {{
     text-align: center;
     margin-top: 3rem;
@@ -148,16 +149,15 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # -------------------------------------------------
-# Load Model
+# Load Model (SAFE FOR RENDER)
 # -------------------------------------------------
-model = tf.keras.models.load_model("hlb_mobilenet_finetuned.h5")
+download_model()
+model = tf.keras.models.load_model(MODEL_PATH)
 IMG_SIZE = 224
 
 # -------------------------------------------------
-# UI Layout
+# UI
 # -------------------------------------------------
-
-
 st.markdown("""
 <div class="nav">
   <div class="logo">🍊 CITRUS AI</div>
@@ -205,8 +205,6 @@ if uploaded_file:
             unsafe_allow_html=True
         )
         st.progress(int((1 - prediction) * 100))
-
-st.markdown("</div>", unsafe_allow_html=True)
 
 st.markdown(
     "<div class='footer'>© 2025 Citrus AI • Intelligent Agriculture using Deep Learning</div>",
